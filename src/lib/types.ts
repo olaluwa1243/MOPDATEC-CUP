@@ -1,0 +1,40 @@
+export type MatchStatus = 'upcoming' | 'live' | 'finished';
+export type MatchStage = 'group' | 'semi' | 'final';
+
+export interface Group {
+  id: string;
+  name: string;
+}
+
+export interface Team {
+  id: string;
+  name: string;
+  group_id: string;
+}
+
+export interface Match {
+  id: string;
+  group_id: string | null;
+  home_team: string;
+  away_team: string;
+  home_score: number | null;
+  away_score: number | null;
+  status: MatchStatus;
+  match_date: string | null;
+  stage: MatchStage;
+  created_at: string;
+}
+
+export interface StandingRow {
+  teamId: string;
+  teamName: string;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  gf: number;
+  ga: number;
+  gd: number;
+  pts: number;
+  isLive: boolean;
+}
