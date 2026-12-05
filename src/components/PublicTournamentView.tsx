@@ -34,7 +34,7 @@ export default function PublicTournamentView({
   useEffect(() => {
     const refreshAds = async () => {
       const { data } = await supabase
-        .from('ads')
+        .from('partners')
         .select('*')
         .eq('active', true)
         .order('sort_order')
@@ -42,8 +42,8 @@ export default function PublicTournamentView({
       if (data) setAds(data as Ad[]);
     };
     const channel = supabase
-      .channel('public-ads-realtime')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'ads' }, () => {
+      .channel('public-partners-realtime')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'partners' }, () => {
         refreshAds();
       })
       .subscribe();

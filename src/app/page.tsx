@@ -10,7 +10,7 @@ export default async function HomePage() {
     supabase.from('teams').select('*').order('name'),
     supabase.from('matches').select('*').order('match_number', { ascending: true, nullsFirst: false }),
     supabase
-      .from('ads')
+      .from('partners')
       .select('*')
       .eq('active', true)
       .order('sort_order')
