@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Trophy, Calendar, Radio, Shield } from 'lucide-react';
+import { Trophy, Calendar, Radio } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { Ad, Group, Match, Team } from '@/lib/types';
 import AdSlot from '@/components/AdSlot';
@@ -504,15 +504,6 @@ export default function PublicTournamentView({
         )}
       </div>
 
-      <footer className="mx-auto mt-8 max-w-3xl px-4 text-center text-xs text-slate-400">
-        <a
-          href="/admin"
-          className="inline-flex items-center gap-1 hover:text-slate-600 transition"
-        >
-          <Shield className="h-3 w-3" />
-          <span>Admin Portal</span>
-        </a>
-      </footer>
     </div>
   );
 }
