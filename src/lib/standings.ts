@@ -104,3 +104,13 @@ export function formatMatchDate(isoDate: string | null): string {
     minute: '2-digit',
   }).format(date);
 }
+
+export function compareMatchOrder(a: Match, b: Match): number {
+  const an = a.match_number ?? Number.MAX_SAFE_INTEGER;
+  const bn = b.match_number ?? Number.MAX_SAFE_INTEGER;
+  if (an !== bn) return an - bn;
+  if (a.match_date && b.match_date) {
+    return new Date(a.match_date).getTime() - new Date(b.match_date).getTime();
+  }
+  return a.created_at.localeCompare(b.created_at);
+}

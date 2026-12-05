@@ -11,6 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { compareMatchOrder } from '@/lib/standings';
 import { Group, Match, MatchStage, MatchStatus, Team } from '@/lib/types';
 
 function toLocalDateTimeInput(iso: string | null): string {
@@ -58,7 +59,7 @@ export default function AdminPage() {
     const [gRes, tRes, mRes] = await Promise.all([
       supabase.from('groups').select('*').order('name'),
       supabase.from('teams').select('*').order('name'),
-      supabase.from('matches').select('*').order('created_at'),
+      supabase.from('matches').select('*').order('match_number', { ascending: true, nullsFirst: false }),
     ]);
     if (gRes.data) setGroups(gRes.data);
     if (tRes.data) setTeams(tRes.data);
@@ -475,7 +476,7 @@ export default function AdminPage() {
             Manage Matches ({matches.length})
           </h2>
 
-          {matches.map((match) => {
+          {[...matches].sort(compareMatchOrder).map((match) => {
             const homeName = teamMap.get(match.home_team)?.name ?? 'TBD';
             const awayName = teamMap.get(match.away_team)?.name ?? 'TBD';
             const label =
@@ -484,6 +485,9 @@ export default function AdminPage() {
                 : match.stage === 'semi'
                 ? 'Semi-Final'
                 : 'Final';
+            const fullLabel = match.match_number
+              ? `Match ${match.match_number} · ${label}`
+              : label;
 
             return (
               <div
@@ -492,7 +496,7 @@ export default function AdminPage() {
               >
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-800">
-                    {label}
+                    {fullLabel}
                   </span>
 
                   <div className="flex items-center gap-1.5">

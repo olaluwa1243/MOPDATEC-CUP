@@ -8,7 +8,7 @@ export default async function HomePage() {
   const [groupsRes, teamsRes, matchesRes] = await Promise.all([
     supabase.from('groups').select('*').order('name'),
     supabase.from('teams').select('*').order('name'),
-    supabase.from('matches').select('*').order('created_at'),
+    supabase.from('matches').select('*').order('match_number', { ascending: true, nullsFirst: false }),
   ]);
 
   const groups: Group[] = groupsRes.data ?? [];

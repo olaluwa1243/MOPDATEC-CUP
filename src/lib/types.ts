@@ -23,6 +23,7 @@ export interface Match {
   match_date: string | null;
   stage: MatchStage;
   created_at: string;
+  match_number: number | null;
 }
 
 export interface StandingRow {

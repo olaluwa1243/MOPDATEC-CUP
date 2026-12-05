@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Trophy, Calendar, Radio, Shield } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { Group, Match, Team } from '@/lib/types';
-import { computeGroupStandings, formatMatchDate } from '@/lib/standings';
+import { compareMatchOrder, computeGroupStandings, formatMatchDate } from '@/lib/standings';
 
 interface Props {
   initialGroups: Group[];
@@ -86,20 +86,10 @@ export default function PublicTournamentView({
     [matches]
   );
 
-  const sortedMatches = useMemo(() => {
-    const statusOrder = { live: 0, upcoming: 1, finished: 2 };
-    return [...matches].sort((a, b) => {
-      if (statusOrder[a.status] !== statusOrder[b.status]) {
-        return statusOrder[a.status] - statusOrder[b.status];
-      }
-      if (a.match_date && b.match_date) {
-        return new Date(a.match_date).getTime() - new Date(b.match_date).getTime();
-      }
-      if (a.match_date) return -1;
-      if (b.match_date) return 1;
-      return a.created_at.localeCompare(b.created_at);
-    });
-  }, [matches]);
+  const sortedMatches = useMemo(
+    () => [...matches].sort(compareMatchOrder),
+    [matches]
+  );
 
   const groupMatchesFiltered = useMemo(() => {
     const base = sortedMatches.filter((m) => m.stage === 'group');
@@ -144,6 +134,9 @@ export default function PublicTournamentView({
         : match.stage === 'semi'
         ? 'Semi-Final'
         : 'Final';
+    const fullLabel = match.match_number
+      ? `Match ${match.match_number} · ${stageLabel}`
+      : stageLabel;
 
     const showScore = match.status === 'live' || match.status === 'finished';
 
@@ -157,7 +150,7 @@ export default function PublicTournamentView({
         }`}
       >
         <div className="mb-2.5 flex items-center justify-between gap-2 text-xs text-slate-500">
-          <span className="font-semibold text-emerald-700">{stageLabel}</span>
+          <span className="font-semibold text-emerald-700">{fullLabel}</span>
           <div className="flex items-center gap-2">
             <span>{formatMatchDate(match.match_date)}</span>
             {renderStatusBadge(match.status)}
