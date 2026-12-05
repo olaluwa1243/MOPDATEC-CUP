@@ -39,3 +39,17 @@ export interface StandingRow {
   pts: number;
   isLive: boolean;
 }
+
+export type AdPosition = 'left' | 'right';
+
+export interface Ad {
+  id: string;
+  title: string | null;
+  image_url: string;
+  storage_path: string | null;
+  link_url: string | null;
+  position: AdPosition;
+  active: boolean;
+  sort_order: number;
+  created_at: string;
+}

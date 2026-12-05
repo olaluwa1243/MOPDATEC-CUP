@@ -3,13 +3,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Trophy, Calendar, Radio, Shield } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { Group, Match, Team } from '@/lib/types';
+import { Ad, Group, Match, Team } from '@/lib/types';
+import AdSlot from '@/components/AdSlot';
 import { compareMatchOrder, computeGroupStandings, formatMatchDate } from '@/lib/standings';
 
 interface Props {
   initialGroups: Group[];
   initialTeams: Team[];
   initialMatches: Match[];
+  initialAds: Ad[];
 }
 
 type ActiveTab = 'standings' | 'fixtures' | 'knockout';
@@ -18,6 +20,7 @@ export default function PublicTournamentView({
   initialGroups,
   initialTeams,
   initialMatches,
+  initialAds,
 }: Props) {
   const [groups] = useState<Group[]>(initialGroups);
   const [teams] = useState<Team[]>(initialTeams);
@@ -25,6 +28,32 @@ export default function PublicTournamentView({
   const [activeTab, setActiveTab] = useState<ActiveTab>('standings');
   const [fixtureFilter, setFixtureFilter] = useState<string>('all');
   const [realtimeConnected, setRealtimeConnected] = useState(false);
+  const [ads, setAds] = useState<Ad[]>(initialAds);
+
+  // Keep ads fresh when an admin adds, hides or deletes one
+  useEffect(() => {
+    const refreshAds = async () => {
+      const { data } = await supabase
+        .from('ads')
+        .select('*')
+        .eq('active', true)
+        .order('sort_order')
+        .order('created_at');
+      if (data) setAds(data as Ad[]);
+    };
+    const channel = supabase
+      .channel('public-ads-realtime')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'ads' }, () => {
+        refreshAds();
+      })
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
+  const leftAds = useMemo(() => ads.filter((a) => a.position === 'left'), [ads]);
+  const rightAds = useMemo(() => ads.filter((a) => a.position === 'right'), [ads]);
 
   // Realtime subscription to matches table
   useEffect(() => {
@@ -262,7 +291,29 @@ export default function PublicTournamentView({
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl space-y-5 px-3 pt-4 sm:px-4">
+      <div className="mx-auto flex max-w-[1240px] justify-center gap-6 px-0 lg:px-4">
+        {leftAds.length > 0 && (
+          <aside className="hidden w-[200px] shrink-0 pt-4 lg:block">
+            <div className="sticky top-36 space-y-3">
+              {leftAds.map((ad) => (
+                <AdSlot key={ad.id} ad={ad} />
+              ))}
+            </div>
+          </aside>
+        )}
+
+      <main className="w-full max-w-3xl min-w-0 space-y-5 px-3 pt-4 sm:px-4 lg:px-0">
+        {/* Mobile sponsor strip (side rails are desktop only) */}
+        {ads.length > 0 && (
+          <section className="-mx-3 flex snap-x gap-3 overflow-x-auto px-3 pb-1 lg:hidden">
+            {ads.map((ad) => (
+              <div key={ad.id} className="w-44 shrink-0 snap-start">
+                <AdSlot ad={ad} variant="strip" />
+              </div>
+            ))}
+          </section>
+        )}
+
         {/* Live Matches Spotlight */}
         {liveMatches.length > 0 && (
           <section className="space-y-2">
@@ -441,6 +492,17 @@ export default function PublicTournamentView({
           </section>
         )}
       </main>
+
+        {rightAds.length > 0 && (
+          <aside className="hidden w-[200px] shrink-0 pt-4 lg:block">
+            <div className="sticky top-36 space-y-3">
+              {rightAds.map((ad) => (
+                <AdSlot key={ad.id} ad={ad} />
+              ))}
+            </div>
+          </aside>
+        )}
+      </div>
 
       <footer className="mx-auto mt-8 max-w-3xl px-4 text-center text-xs text-slate-400">
         <a

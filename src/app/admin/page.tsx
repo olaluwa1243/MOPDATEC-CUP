@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { compareMatchOrder } from '@/lib/standings';
+import AdsManager from '@/components/AdsManager';
 import { Group, Match, MatchStage, MatchStatus, Team } from '@/lib/types';
 
 function toLocalDateTimeInput(iso: string | null): string {
@@ -50,10 +51,10 @@ export default function AdminPage() {
   const [koDate, setKoDate] = useState('');
   const [koSubmitting, setKoSubmitting] = useState(false);
 
-  const showToast = (msg: string) => {
+  const showToast = useCallback((msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(null), 3000);
-  };
+  }, []);
 
   const loadTournamentData = useCallback(async () => {
     const [gRes, tRes, mRes] = await Promise.all([
@@ -469,6 +470,9 @@ export default function AdminPage() {
             </div>
           </form>
         </section>
+
+        {/* Ads & Sponsors */}
+        <AdsManager onToast={showToast} />
 
         {/* All Matches Editor */}
         <section className="space-y-3">
