@@ -1,5 +1,5 @@
 export type MatchStatus = 'upcoming' | 'live' | 'finished';
-export type MatchStage = 'group' | 'semi' | 'final';
+export type MatchStage = 'group' | 'semi' | 'final' | 'penalty';
 
 export interface Group {
   id: string;

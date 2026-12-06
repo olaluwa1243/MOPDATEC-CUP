@@ -45,7 +45,7 @@ export default function AdminPage() {
   const [toast, setToast] = useState<string | null>(null);
 
   // Knockout form state
-  const [koStage, setKoStage] = useState<'semi' | 'final'>('semi');
+  const [koStage, setKoStage] = useState<'semi' | 'final' | 'penalty'>('semi');
   const [koHomeTeam, setKoHomeTeam] = useState('');
   const [koAwayTeam, setKoAwayTeam] = useState('');
   const [koDate, setKoDate] = useState('');
@@ -401,11 +401,12 @@ export default function AdminPage() {
               </label>
               <select
                 value={koStage}
-                onChange={(e) => setKoStage(e.target.value as 'semi' | 'final')}
+                onChange={(e) => setKoStage(e.target.value as 'semi' | 'final' | 'penalty')}
                 className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
               >
                 <option value="semi">Semi-Final</option>
                 <option value="final">Final</option>
+                <option value="penalty">Penalty Shootout</option>
               </select>
             </div>
 
@@ -488,6 +489,8 @@ export default function AdminPage() {
                 ? groupMap.get(match.group_id ?? '')?.name ?? 'Group'
                 : match.stage === 'semi'
                 ? 'Semi-Final'
+                : match.stage === 'penalty'
+                ? 'Penalty Shootout'
                 : 'Final';
             const fullLabel = match.match_number
               ? `Match ${match.match_number} · ${label}`

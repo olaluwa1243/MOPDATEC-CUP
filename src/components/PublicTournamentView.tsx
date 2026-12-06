@@ -127,7 +127,7 @@ export default function PublicTournamentView({
   }, [sortedMatches, fixtureFilter]);
 
   const knockoutMatches = useMemo(
-    () => sortedMatches.filter((m) => m.stage === 'semi' || m.stage === 'final'),
+    () => sortedMatches.filter((m) => m.stage === 'semi' || m.stage === 'final' || m.stage === 'penalty'),
     [sortedMatches]
   );
 
@@ -162,6 +162,8 @@ export default function PublicTournamentView({
         ? groupMap.get(match.group_id ?? '')?.name ?? 'Group Stage'
         : match.stage === 'semi'
         ? 'Semi-Final'
+        : match.stage === 'penalty'
+        ? 'Penalty Shootout'
         : 'Final';
     const fullLabel = match.match_number
       ? `Match ${match.match_number} · ${stageLabel}`
@@ -468,18 +470,22 @@ export default function PublicTournamentView({
                   Knockout fixtures not scheduled yet
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
-                  Semi-finals and the Final will appear here once group stage qualifiers are set.
+                  Semi-finals, the Final and penalty shootouts will appear here once group stage qualifiers are set.
                 </p>
               </div>
             ) : (
               <div className="space-y-4">
-                {['final', 'semi'].map((stageKey) => {
+                {['final', 'semi', 'penalty'].map((stageKey) => {
                   const stageList = knockoutMatches.filter((m) => m.stage === stageKey);
                   if (stageList.length === 0) return null;
                   return (
                     <div key={stageKey} className="space-y-2">
                       <h2 className="px-1 text-xs font-bold uppercase tracking-wider text-slate-500">
-                        {stageKey === 'final' ? 'Final' : 'Semi-Finals'}
+                        {stageKey === 'final'
+                          ? 'Final'
+                          : stageKey === 'semi'
+                          ? 'Semi-Finals'
+                          : 'Penalty Shootouts'}
                       </h2>
                       <div className="space-y-2.5">
                         {stageList.map(renderMatchCard)}
