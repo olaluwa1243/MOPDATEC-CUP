@@ -53,16 +53,6 @@ export default function BoardmenManager() {
     setBusy(null);
   };
 
-  const remove = async (r: Profile) => {
-    if (!window.confirm(`Delete ${r.nickname} permanently? Their login and history will be removed.`)) return;
-    setBusy(r.user_id);
-    setError(null);
-    const { error: err } = await supabase.rpc('admin_delete_boardman', { p_user_id: r.user_id });
-    if (err) setError(err.message);
-    await load();
-    setBusy(null);
-  };
-
   const pending = rows.filter((r) => r.boardman_status === 'pending');
   const others = rows.filter((r) => r.boardman_status !== 'pending');
 
@@ -117,14 +107,6 @@ export default function BoardmenManager() {
             disabled={busy === r.user_id}
             onClick={() => remove(r)}
             className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
-          >
-            <Trash2 className="h-3.5 w-3.5" /> Delete
-          </button>
-          <button
-            type="button"
-            disabled={busy === r.user_id}
-            onClick={() => remove(r)}
-            className="inline-flex items-center gap-1 rounded-lg bg-rose-700 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
           >
             <Trash2 className="h-3.5 w-3.5" /> Delete
           </button>
