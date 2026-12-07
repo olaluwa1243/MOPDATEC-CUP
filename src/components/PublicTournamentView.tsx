@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { Trophy, Calendar, Radio } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { Ad, Group, Match, Team } from '@/lib/types';
@@ -261,13 +262,21 @@ export default function PublicTournamentView({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 rounded-full bg-emerald-950/60 px-2.5 py-1 text-[11px] font-medium text-emerald-100">
-              <Radio
-                className={`h-3 w-3 ${
-                  realtimeConnected ? 'text-emerald-400 animate-pulse' : 'text-slate-400'
-                }`}
-              />
-              <span>{realtimeConnected ? 'Live Sync' : 'Connecting'}</span>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/bets"
+                className="rounded-full bg-amber-400 px-3 py-1 text-[11px] font-bold text-slate-900 hover:bg-amber-300"
+              >
+                Outside Betting
+              </Link>
+              <div className="flex items-center gap-1.5 rounded-full bg-emerald-950/60 px-2.5 py-1 text-[11px] font-medium text-emerald-100">
+                <Radio
+                  className={`h-3 w-3 ${
+                    realtimeConnected ? 'text-emerald-400 animate-pulse' : 'text-slate-400'
+                  }`}
+                />
+                <span>{realtimeConnected ? 'Live Sync' : 'Connecting'}</span>
+              </div>
             </div>
           </div>
 
