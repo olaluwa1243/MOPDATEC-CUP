@@ -39,6 +39,7 @@ export default function BetsAdminList() {
   const [matches, setMatches] = useState<Match[]>([]);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('all');
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const [b, t, m] = await Promise.all([
@@ -58,6 +59,23 @@ export default function BetsAdminList() {
   useEffect(() => {
     load();
   }, [load]);
+
+  const act = async (b: AdminBet, kind: 'void' | 'delete') => {
+    const question =
+      kind === 'void'
+        ? b.status === 'matched'
+          ? 'Void this matched bet? Both stakes should then be refunded by the boardman.'
+          : 'Cancel this open bet?'
+        : 'Delete this bet permanently? The record will be gone for good.';
+    if (!window.confirm(question)) return;
+    setBusy(b.id);
+    const { error: err } = await supabase.rpc(kind === 'void' ? 'admin_void_bet' : 'admin_delete_bet', {
+      p_bet_id: b.id,
+    });
+    if (err) setError(err.message);
+    await load();
+    setBusy(null);
+  };
 
   const teamName = (id: string | null) => teams.find((t) => t.id === id)?.name ?? 'TBD';
   const matchMap = useMemo(() => new Map(matches.map((m) => [m.id, m])), [matches]);
@@ -150,7 +168,29 @@ export default function BetsAdminList() {
                   Stake {formatNaira(b.stake)} each · winner gets {formatNaira(winnerGets)} · boardman <b>{b.boardman_nickname}</b>
                 </p>
                 {winner && <p className="mt-1 font-semibold text-slate-800">Winner: {winner}</p>}
-                <p className="mt-1 text-[10px] text-slate-400">Posted {new Date(b.created_at).toLocaleString()}</p>
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <p className="text-[10px] text-slate-400">Posted {new Date(b.created_at).toLocaleString()}</p>
+                  <div className="flex gap-1.5">
+                    {(b.status === 'open' || b.status === 'matched') && (
+                      <button
+                        type="button"
+                        disabled={busy === b.id}
+                        onClick={() => act(b, 'void')}
+                        className="rounded-lg border border-amber-400 px-2.5 py-1 text-[11px] font-semibold text-amber-800 disabled:opacity-60"
+                      >
+                        {b.status === 'open' ? 'Cancel' : 'Void'}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={busy === b.id}
+                      onClick={() => act(b, 'delete')}
+                      className="rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white disabled:opacity-60"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
               </li>
             );
           })}
