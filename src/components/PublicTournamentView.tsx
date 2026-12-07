@@ -215,12 +215,34 @@ export default function PublicTournamentView({
             {away}
           </div>
         </div>
+
+        {showScore && (
+          <div className="mt-3 space-y-1.5 border-t border-slate-100 pt-2.5">
+            {[
+              { label: 'Yellow cards', h: match.home_yellow, a: match.away_yellow, chip: 'bg-yellow-400' },
+              { label: 'Red cards', h: match.home_red, a: match.away_red, chip: 'bg-red-600' },
+              { label: 'Corners', h: match.home_corners, a: match.away_corners, chip: 'bg-emerald-600' },
+            ].map((row) => (
+              <div
+                key={row.label}
+                className="grid grid-cols-[1fr_auto_1fr] items-center gap-2.5 text-xs"
+              >
+                <span className="text-right font-bold tabular-nums text-slate-800">{row.h ?? 0}</span>
+                <span className="flex w-28 items-center justify-center gap-1.5 text-[11px] font-medium text-slate-500">
+                  <span className={`inline-block h-3 w-2.5 rounded-[2px] ${row.chip}`} />
+                  {row.label}
+                </span>
+                <span className="text-left font-bold tabular-nums text-slate-800">{row.a ?? 0}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     );
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-12">
+    <div className="min-h-screen pb-12">
       {/* Sticky Mobile Header */}
       <header className="sticky top-0 z-30 border-b border-emerald-800/20 bg-emerald-900 text-white shadow-sm">
         <div className="mx-auto max-w-3xl px-4 py-3.5">

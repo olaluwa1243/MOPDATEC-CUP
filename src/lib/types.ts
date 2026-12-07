@@ -24,6 +24,12 @@ export interface Match {
   stage: MatchStage;
   created_at: string;
   match_number: number | null;
+  home_yellow: number;
+  away_yellow: number;
+  home_red: number;
+  away_red: number;
+  home_corners: number;
+  away_corners: number;
 }
 
 export interface StandingRow {

@@ -13,6 +13,7 @@ import {
 import { supabase } from '@/lib/supabase';
 import { compareMatchOrder } from '@/lib/standings';
 import AdsManager from '@/components/AdsManager';
+import MatchStatsEditor from '@/components/MatchStatsEditor';
 import { Group, Match, MatchStage, MatchStatus, Team } from '@/lib/types';
 
 function toLocalDateTimeInput(iso: string | null): string {
@@ -153,6 +154,12 @@ export default function AdminPage() {
         away_score: match.away_score,
         status: match.status,
         match_date: match.match_date,
+        home_yellow: match.home_yellow,
+        away_yellow: match.away_yellow,
+        home_red: match.home_red,
+        away_red: match.away_red,
+        home_corners: match.home_corners,
+        away_corners: match.away_corners,
       })
       .eq('id', match.id);
 
@@ -613,6 +620,13 @@ export default function AdminPage() {
                     </div>
                   </div>
                 </div>
+
+                <MatchStatsEditor
+                  match={match}
+                  homeName={homeName}
+                  awayName={awayName}
+                  onChange={(patch) => updateLocalMatch(match.id, patch)}
+                />
 
                 {/* Date & Save Row */}
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
