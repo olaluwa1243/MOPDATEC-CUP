@@ -13,7 +13,7 @@ import {
 import { supabase } from '@/lib/supabase';
 import { compareMatchOrder } from '@/lib/standings';
 import AdsManager from '@/components/AdsManager';
-import BoardmenManager from '@/components/BoardmenManager';
+import AdminNav from '@/components/AdminNav';
 import MatchStatsEditor from '@/components/MatchStatsEditor';
 import { Group, Match, MatchStage, MatchStatus, Team } from '@/lib/types';
 
@@ -395,7 +395,7 @@ export default function AdminPage() {
       )}
 
       <main className="mx-auto max-w-3xl space-y-6 px-3 pt-4 sm:px-4">
-        <BoardmenManager />
+        <AdminNav />
 
         {/* Add Knockout Match Card */}
         <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">

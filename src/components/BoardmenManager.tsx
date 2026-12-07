@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Check, Users, X } from 'lucide-react';
+import { Check, Trash2, Users, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { Profile } from '@/lib/betting';
 
@@ -38,6 +38,31 @@ export default function BoardmenManager() {
     setBusy(null);
   };
 
+  const remove = async (r: Profile) => {
+    if (
+      !window.confirm(
+        `Delete boardman "${r.nickname}" permanently? Their login and bet history will be removed. This cannot be undone.`
+      )
+    )
+      return;
+    setBusy(r.user_id);
+    setError(null);
+    const { error: err } = await supabase.rpc('admin_delete_boardman', { p_user_id: r.user_id });
+    if (err) setError(err.message);
+    await load();
+    setBusy(null);
+  };
+
+  const remove = async (r: Profile) => {
+    if (!window.confirm(`Delete ${r.nickname} permanently? Their login and history will be removed.`)) return;
+    setBusy(r.user_id);
+    setError(null);
+    const { error: err } = await supabase.rpc('admin_delete_boardman', { p_user_id: r.user_id });
+    if (err) setError(err.message);
+    await load();
+    setBusy(null);
+  };
+
   const pending = rows.filter((r) => r.boardman_status === 'pending');
   const others = rows.filter((r) => r.boardman_status !== 'pending');
 
@@ -66,7 +91,7 @@ export default function BoardmenManager() {
           </p>
           <p className="text-xs text-slate-500">{r.account_details}</p>
         </div>
-        <div className="flex shrink-0 gap-1.5">
+        <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
           {r.boardman_status !== 'approved' && (
             <button
               type="button"
@@ -87,6 +112,22 @@ export default function BoardmenManager() {
               <X className="h-3.5 w-3.5" /> {r.boardman_status === 'approved' ? 'Revoke' : 'Reject'}
             </button>
           )}
+          <button
+            type="button"
+            disabled={busy === r.user_id}
+            onClick={() => remove(r)}
+            className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
+          >
+            <Trash2 className="h-3.5 w-3.5" /> Delete
+          </button>
+          <button
+            type="button"
+            disabled={busy === r.user_id}
+            onClick={() => remove(r)}
+            className="inline-flex items-center gap-1 rounded-lg bg-rose-700 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
+          >
+            <Trash2 className="h-3.5 w-3.5" /> Delete
+          </button>
         </div>
       </div>
     </li>
