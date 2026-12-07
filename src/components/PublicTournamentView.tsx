@@ -6,6 +6,7 @@ import { Trophy, Calendar, Radio } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { Ad, Group, Match, Team } from '@/lib/types';
 import AdSlot from '@/components/AdSlot';
+import LiveWatch from '@/components/LiveWatch';
 import { compareMatchOrder, computeGroupStandings, formatMatchDate } from '@/lib/standings';
 
 interface Props {
@@ -15,7 +16,7 @@ interface Props {
   initialAds: Ad[];
 }
 
-type ActiveTab = 'standings' | 'fixtures' | 'knockout';
+type ActiveTab = 'standings' | 'fixtures' | 'knockout' | 'live';
 
 export default function PublicTournamentView({
   initialGroups,
@@ -281,7 +282,7 @@ export default function PublicTournamentView({
           </div>
 
           {/* Primary Tabs */}
-          <nav className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-emerald-950/50 p-1">
+          <nav className="mt-3 grid grid-cols-4 gap-1 rounded-xl bg-emerald-950/50 p-1">
             <button
               type="button"
               onClick={() => setActiveTab('standings')}
@@ -320,6 +321,17 @@ export default function PublicTournamentView({
                 </span>
               )}
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('live')}
+              className={`flex items-center justify-center gap-1 rounded-lg py-2 text-xs font-semibold transition sm:text-sm ${
+                activeTab === 'live'
+                  ? 'bg-white text-emerald-950 shadow-sm'
+                  : 'text-emerald-100 hover:bg-emerald-800/40'
+              }`}
+            >
+              <span>Live Watch</span>
+            </button>
           </nav>
         </div>
       </header>
@@ -357,6 +369,8 @@ export default function PublicTournamentView({
             <div className="space-y-2.5">{liveMatches.map(renderMatchCard)}</div>
           </section>
         )}
+
+        {activeTab === 'live' && <LiveWatch />}
 
         {/* TAB 1: GROUP STANDINGS */}
         {activeTab === 'standings' && (

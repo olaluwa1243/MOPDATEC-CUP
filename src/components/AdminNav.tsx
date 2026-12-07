@@ -7,12 +7,13 @@ const items = [
   { href: '/admin', label: 'Matches' },
   { href: '/admin/boardmen', label: 'Boardmen' },
   { href: '/admin/bets', label: 'Bets' },
+  { href: '/admin/stream', label: 'Live Watch' },
 ];
 
 export default function AdminNav() {
   const path = usePathname();
   return (
-    <nav className="grid grid-cols-3 gap-1 rounded-xl bg-emerald-900 p-1">
+    <nav className="grid grid-cols-4 gap-1 rounded-xl bg-emerald-900 p-1">
       {items.map((i) => (
         <Link
           key={i.href}
